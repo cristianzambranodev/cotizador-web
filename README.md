@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-<a href="https://cristianzambranodev.github.io/cotizador-web/"><img src="https://image.thum.io/get/width/901/crop/520/wait/10/noanimate/https://cristianzambranodev.github.io/cotizador-web/" alt="Vista del cotizador" width="80%"></a>
+<a href="https://cristianzambranodev.github.io/cotizador-web/"><img src="preview.svg" alt="Vista del cotizador" width="80%"></a>
 </p>
 
 ## Qué hace
