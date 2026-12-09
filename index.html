@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador web</title>
+<style>
+:root{--lima:#E3FF04;--negro:#000;--gris:#111;--borde:#2a2a2a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--negro);color:#fff;padding:24px}
+main{max-width:860px;margin:0 auto}
+h1{font-size:28px;margin:0 0 4px}h1 span{color:var(--lima)}
+p.sub{color:#999;margin:0 0 24px}
+.card{background:var(--gris);border:1px solid var(--borde);border-radius:12px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:12px;color:#999;display:block;margin-bottom:4px}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--borde);background:#000;color:#fff;font:inherit}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:#999;text-align:left;padding:6px}
+td{padding:4px}
+td.num{text-align:right;white-space:nowrap}
+button{background:var(--lima);color:#000;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:#fff;border:1px solid var(--borde)}
+.tot{text-align:right;font-size:14px;line-height:1.9}
+.tot b{font-size:22px;color:var(--lima)}
+@media print{body{background:#fff;color:#000}.card{background:#fff;border-color:#ccc}input{background:#fff;color:#000;border:0}.no-print{display:none}.tot b{color:#000}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cotizador <span>web</span></h1>
+<p class="sub">Arma una cotización, calcula el IVA y guárdala como PDF.</p>
+<div class="card grid">
+<div><label>Cliente</label><input id="cliente" placeholder="Nombre del cliente"></div>
+<div><label>Fecha</label><input id="fecha" type="date"></div>
+<div><label>Proyecto</label><input id="proyecto" placeholder="Sitio web corporativo"></div>
+<div><label>IVA (%)</label><input id="iva" type="number" value="19" min="0" max="100"></div>
+</div>
+<div class="card">
+<table>
+<thead><tr><th>Concepto</th><th style="width:80px">Cant.</th><th style="width:140px">Valor unit.</th><th style="width:140px" class="num">Subtotal</th><th class="no-print" style="width:40px"></th></tr></thead>
+<tbody id="filas"></tbody>
+</table>
+<p class="no-print"><button class="sec" onclick="agregar()">+ Agregar ítem</button></p>
+</div>
+<div class="card tot">
+<div>Subtotal: <span id="sub">$0</span></div>
+<div>IVA: <span id="imp">$0</span></div>
+<div>Total: <b id="total">$0</b></div>
+</div>
+<p class="no-print"><button onclick="window.print()">Guardar como PDF</button></p>
+</main>
+<script>
+const fmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
+const filas=document.getElementById('filas');
+function agregar(c='',q=1,v=0){
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><input class="c" placeholder="Concepto" value="'+c+'"></td><td><input class="q" type="number" min="0" value="'+q+'"></td><td><input class="v" type="number" min="0" value="'+v+'"></td><td class="num s">$0</td><td class="no-print"><button class="sec" title="Quitar">×</button></td>';
+  tr.querySelector('button').onclick=()=>{tr.remove();calc()};
+  tr.querySelectorAll('input').forEach(i=>i.oninput=calc);
+  filas.appendChild(tr);calc();
+}
+function calc(){
+  let sub=0;
+  filas.querySelectorAll('tr').forEach(tr=>{
+    const s=(+tr.querySelector('.q').value||0)*(+tr.querySelector('.v').value||0);
+    tr.querySelector('.s').textContent=fmt(s);sub+=s;
+  });
+  const imp=sub*((+document.getElementById('iva').value||0)/100);
+  document.getElementById('sub').textContent=fmt(sub);
+  document.getElementById('imp').textContent=fmt(imp);
+  document.getElementById('total').textContent=fmt(sub+imp);
+}
+document.getElementById('iva').oninput=calc;
+document.getElementById('fecha').valueAsDate=new Date();
+agregar('Diseño y desarrollo del sitio',1,2500000);
+agregar('Hosting y dominio (1 año)',1,400000);
+</script>
+</body>
+</html>
